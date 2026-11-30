@@ -1,0 +1,18 @@
+{
+  "name": "El Mac de la Mesa (prueba v9)",
+  "short_name": "Mac v9 prueba",
+  "start_url": "./prueba.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6EFE7",
+  "theme_color": "#8D4433",
+  "icons": [
+    {
+      "src": "https://lh3.googleusercontent.com/d/1jvDV0i8t1OeuUDxo3OjlB7I9xtFSmgZI",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "id": "./prueba.html"
+}
