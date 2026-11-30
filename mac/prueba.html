@@ -80,7 +80,8 @@ input:focus,button:focus-visible,a:focus-visible{outline:3px solid #EFB322;outli
     .then(function(){b.disabled=false;b.textContent='Entrar'});
   });
   // Los 30 días sin internet cuentan desde la última verificación real con Whop (la manda el servidor).
-  function cuando(d){var t=+(d&&d.t);return t>0&&t<=Date.now()+6e4?t:Date.now()}
+  // Si el servidor no manda esa fecha, no se renuevan los 30 días: se conserva la fecha anterior.
+  function cuando(d){var t=+(d&&d.t);if(t>0&&t<=Date.now()+6e4)return t;return (+get(VISTO)||0)||Date.now()}
   function copia(msg){var c=get(COPIA),v=+get(VISTO)||0; if(c&&Date.now()-v<SIN_RED){pintar(c)}else{$('k').value=get(KEY);puerta(msg)}}
   var k=get(KEY);
   if(!k){puerta('');return}
