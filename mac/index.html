@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El Mac de la Mesa · Que Pasa Joshua</title>
+<meta name="description" content="El Mac de la Mesa: mac &amp; cheese, pulled pork y pan de maíz de Que Pasa Joshua">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mac de la Mesa">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#8D4433">
+<link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1jvDV0i8t1OeuUDxo3OjlB7I9xtFSmgZI">
+<link rel="icon" href="https://lh3.googleusercontent.com/d/1jvDV0i8t1OeuUDxo3OjlB7I9xtFSmgZI">
+<link rel="manifest" href="manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#F6EFE7;color:#3A2417;font:17px/1.5 "Work Sans",system-ui,sans-serif}
+[hidden]{display:none!important}
+header{background:#8D4433;color:#F6EFE7;padding:calc(12px + env(safe-area-inset-top)) 18px 12px;display:flex;align-items:center;gap:12px}
+header img{width:58px}
+.tt{font:400 22px/1 Anton,Impact,sans-serif;text-transform:uppercase}
+header small{display:block;font:600 11px "Work Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.85;margin-top:3px}
+main{max-width:440px;margin:0 auto;padding:24px 20px 40px}
+h1{font:400 40px/1 Anton,Impact,sans-serif;text-transform:uppercase;color:#8D4433;margin-bottom:10px}
+label{display:block;font-weight:600;margin:18px 0 8px}
+input{width:100%;font:600 20px "Work Sans",sans-serif;color:#3A2417;background:#FFFCF5;border:2px solid rgba(74,33,22,.2);border-radius:16px;padding:14px 16px;min-height:60px}
+input:focus,button:focus-visible,a:focus-visible{outline:3px solid #EFB322;outline-offset:2px}
+.b{display:block;width:100%;text-align:center;margin-top:14px;border:0;border-radius:999px;padding:15px 20px;min-height:58px;font:400 21px Anton,Impact,sans-serif;text-transform:uppercase;text-decoration:none;cursor:pointer}
+.c{background:#EFB322;color:#3A2417;box-shadow:0 4px 0 #B5841A}
+.c:disabled{opacity:.5}
+.l{background:transparent;border:2px solid #8D4433;color:#8D4433}
+.err{background:#FBE1DA;border-left:6px solid #C24F31;color:#7A2414;border-radius:14px;padding:12px 14px;margin-top:14px;font-weight:600;font-size:16px}
+.tip{background:#F7E7C4;border-left:6px solid #EFB322;border-radius:14px;padding:12px 14px;margin-top:18px;font-size:16px;color:#4A2116}
+.cargando{position:fixed;inset:0;display:grid;place-items:center;background:#F6EFE7;font:400 24px Anton,Impact,sans-serif;text-transform:uppercase;color:#8D4433}
+</style>
+</head>
+<body>
+<div id="gate" hidden>
+  <header><img src="https://lh3.googleusercontent.com/d/1aoVVeaJ6M14Zs9zjcZ7FY8QM8Wt2-4Et" alt=""><div><p class="tt">El Mac de la Mesa</p><small>Que Pasa Joshua</small></div></header>
+  <main>
+    <h1>Bienvenido a tu receta</h1>
+    <p>Escribe la llave de tu compra <b>una sola vez</b>. Después abre sola.</p>
+    <form id="f">
+      <label for="k">Tu llave de compra</label>
+      <input id="k" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pégala aquí">
+      <p class="err" id="err" hidden>Esa llave no funcionó. Revísala y vuelve a intentar.</p>
+      <button class="b c" id="go" type="submit">Entrar</button>
+    </form>
+    <div class="tip"><b>¿Dónde está mi llave?</b> En Whop: entra a tu cuenta, abre tus compras y busca El Mac de la Mesa. Ahí está tu llave; cópiala y pégala aquí.</div>
+    <a class="b l" id="comprar" href="#" target="_blank" rel="noopener">¿Todavía no la tienes? Cómprala aquí</a>
+  </main>
+</div>
+<div class="cargando" id="load" hidden>Cargando…</div>
+<script>
+(function(){
+  var EXEC='https://script.google.com/macros/s/AKfycbzVqQJQUZoXJO4HqXYsLQVDLHY6TSYNVLRaigmks2MSQnXiSIERUZPhXtnztswCyjI-/exec';
+  var COMPRAR='https://whop.com/que-pasa-joshua/el-mac-de-la-mesa/';
+  var KEY='qpj-mac-llave', COPIA='qpj-mac-app', VISTO='qpj-mac-ok', SIN_RED=30*864e5;
+  var HEAD='<link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1jvDV0i8t1OeuUDxo3OjlB7I9xtFSmgZI"><link rel="icon" href="https://lh3.googleusercontent.com/d/1jvDV0i8t1OeuUDxo3OjlB7I9xtFSmgZI"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mac de la Mesa">';
+  var $=function(id){return document.getElementById(id)};
+  $('comprar').href=COMPRAR;
+  function get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+  function set(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+  function puerta(msg){$('load').hidden=true;$('gate').hidden=false;if(msg){$('err').textContent=msg;$('err').hidden=false}else{$('err').hidden=true}}
+  function pintar(html){html=html.replace('</head>',HEAD+'</head>').replace(/<title>[^<]*<.title>/,'<title>El Mac de la Mesa · Que Pasa Joshua</title>');document.open();document.write(html);document.close();}
+  function pedir(k){return fetch(EXEC,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({llave:k,app:'mac'})}).then(function(r){return r.json()})}
+  var MALA='Esa llave no funcionó. Revísala y vuelve a intentar.';
+  $('f').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var k=$('k').value.trim(); if(!k){puerta(MALA);return}
+    var b=$('go');b.disabled=true;b.textContent='Verificando…';
+    pedir(k).then(function(d){
+      if(d&&d.ok&&d.html){set(KEY,k);set(COPIA,d.html);set(VISTO,String(Date.now()));pintar(d.html)}else{puerta(MALA)}
+    }).catch(function(){puerta('No pudimos verificar ahora. Revisa tu internet y vuelve a intentar.')})
+    .then(function(){b.disabled=false;b.textContent='Entrar'});
+  });
+  var k=get(KEY);
+  if(!k){puerta('');return}
+  $('load').hidden=false;
+  pedir(k).then(function(d){
+    if(d&&d.ok&&d.html){set(COPIA,d.html);set(VISTO,String(Date.now()));pintar(d.html)}
+    else{set(KEY,'');set(COPIA,'');set(VISTO,'');puerta('Tu llave ya no está activa. Tu progreso sigue guardado en este celular: entra con una llave activa y lo encuentras igual.')}
+  }).catch(function(){var c=get(COPIA),v=+get(VISTO)||0; if(c&&Date.now()-v<SIN_RED) pintar(c); else puerta('Conéctate a internet para abrir la receta. Tu progreso sigue guardado.')});
+})();
+</script>
+</body>
+</html>
