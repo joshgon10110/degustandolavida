@@ -55,34 +55,40 @@ input:focus,button:focus-visible,a:focus-visible{outline:3px solid #EFB322;outli
 <div class="cargando" id="load" hidden>Cargando…</div>
 <script>
 (function(){
-  var EXEC='https://script.google.com/macros/s/AKfycbzVqQJQUZoXJO4HqXYsLQVDLHY6TSYNVLRaigmks2MSQnXiSIERUZPhXtnztswCyjI-/exec';
+  var EXEC='https://script.google.com/macros/s/AKfycbyJ6o16RvDbJ6HIx3_Wux1euKzaXqctqPqawwj6fsEH9hmvewBmPzty-KmIc3vAHSAI/exec';
   var COMPRAR='https://whop.com/que-pasa-joshua/el-mac-de-la-mesa/';
   var KEY='qpj-mac-llave', COPIA='qpj-mac-app', VISTO='qpj-mac-ok', SIN_RED=30*864e5;
   var HEAD='<link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1jvDV0i8t1OeuUDxo3OjlB7I9xtFSmgZI"><link rel="icon" href="https://lh3.googleusercontent.com/d/1jvDV0i8t1OeuUDxo3OjlB7I9xtFSmgZI"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mac de la Mesa">';
+  if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}}
   var $=function(id){return document.getElementById(id)};
   $('comprar').href=COMPRAR;
   function get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
   function set(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
   function puerta(msg){$('load').hidden=true;$('gate').hidden=false;if(msg){$('err').textContent=msg;$('err').hidden=false}else{$('err').hidden=true}}
   function pintar(html){html=html.replace('</head>',HEAD+'</head>').replace(/<title>[^<]*<.title>/,'<title>El Mac de la Mesa · Que Pasa Joshua</title>');document.open();document.write(html);document.close();}
-  function pedir(k){return fetch(EXEC,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({llave:k,app:'mac'})}).then(function(r){return r.json()})}
+  function pedir(k){return new Promise(function(ok,no){var t=setTimeout(function(){no(new Error('tiempo'))},12000);fetch(EXEC,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({llave:k,app:'mac'})}).then(function(r){return r.json()}).then(function(d){clearTimeout(t);ok(d)},function(e){clearTimeout(t);no(e)})})}
+  var TEMP='No pudimos verificar tu acceso ahora. Espera unos minutos y vuelve a intentar.';
   var MALA='Esa llave no funcionó. Revísala y vuelve a intentar.';
   $('f').addEventListener('submit',function(ev){
     ev.preventDefault();
     var k=$('k').value.trim(); if(!k){puerta(MALA);return}
     var b=$('go');b.disabled=true;b.textContent='Verificando…';
     pedir(k).then(function(d){
-      if(d&&d.ok&&d.html){set(KEY,k);set(COPIA,d.html);set(VISTO,String(Date.now()));pintar(d.html)}else{puerta(MALA)}
+      if(d&&d.ok&&d.html){set(KEY,k);set(COPIA,d.html);set(VISTO,String(cuando(d)));pintar(d.html)}else if(d&&d.temp){puerta(TEMP)}else{puerta(MALA)}
     }).catch(function(){puerta('No pudimos verificar ahora. Revisa tu internet y vuelve a intentar.')})
     .then(function(){b.disabled=false;b.textContent='Entrar'});
   });
+  // Los 30 días sin internet cuentan desde la última verificación real con Whop (la manda el servidor).
+  function cuando(d){var t=+(d&&d.t);return t>0&&t<=Date.now()+6e4?t:Date.now()}
+  function copia(msg){var c=get(COPIA),v=+get(VISTO)||0; if(c&&Date.now()-v<SIN_RED){pintar(c)}else{$('k').value=get(KEY);puerta(msg)}}
   var k=get(KEY);
   if(!k){puerta('');return}
   $('load').hidden=false;
   pedir(k).then(function(d){
-    if(d&&d.ok&&d.html){set(COPIA,d.html);set(VISTO,String(Date.now()));pintar(d.html)}
+    if(d&&d.ok&&d.html){set(COPIA,d.html);set(VISTO,String(cuando(d)));pintar(d.html)}
+    else if(d&&d.temp){copia('No pudimos verificar tu acceso ahora. Toca Entrar en unos minutos; tu llave ya está puesta.')}
     else{set(KEY,'');set(COPIA,'');set(VISTO,'');puerta('Tu llave ya no está activa. Tu progreso sigue guardado en este celular: entra con una llave activa y lo encuentras igual.')}
-  }).catch(function(){var c=get(COPIA),v=+get(VISTO)||0; if(c&&Date.now()-v<SIN_RED) pintar(c); else puerta('Conéctate a internet para abrir la receta. Tu progreso sigue guardado.')});
+  }).catch(function(){copia('Conéctate a internet para abrir la receta. Tu progreso sigue guardado.')});
 })();
 </script>
 </body>
