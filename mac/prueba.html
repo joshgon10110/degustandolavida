@@ -75,7 +75,7 @@ input:focus,button:focus-visible,a:focus-visible{outline:3px solid #EFB322;outli
     var k=$('k').value.trim(); if(!k){puerta(MALA);return}
     var b=$('go');b.disabled=true;b.textContent='Verificando…';
     pedir(k).then(function(d){
-      if(d&&d.ok&&d.html){set(KEY,k);set(COPIA,d.html);set(VISTO,String(cuando(d)));pintar(d.html)}else if(d&&d.temp){puerta(TEMP)}else{puerta(MALA)}
+      if(d&&d.ok&&d.html){set(KEY,k);set(COPIA,d.html);set(VISTO,String(cuando(d)));pintar(d.html)}else if(d&&d.ok===false&&!d.temp){puerta(MALA)}else{puerta(TEMP)}
     }).catch(function(){puerta('No pudimos verificar ahora. Revisa tu internet y vuelve a intentar.')})
     .then(function(){b.disabled=false;b.textContent='Entrar'});
   });
@@ -88,8 +88,9 @@ input:focus,button:focus-visible,a:focus-visible{outline:3px solid #EFB322;outli
   $('load').hidden=false;
   pedir(k).then(function(d){
     if(d&&d.ok&&d.html){set(COPIA,d.html);set(VISTO,String(cuando(d)));pintar(d.html)}
-    else if(d&&d.temp){copia('No pudimos verificar tu acceso ahora. Toca Entrar en unos minutos; tu llave ya está puesta.')}
-    else{set(KEY,'');set(COPIA,'');set(VISTO,'');puerta('Tu llave ya no está activa. Tu progreso sigue guardado en este celular: entra con una llave activa y lo encuentras igual.')}
+    // Solo un «no» explícito del servidor ({ok:false} sin temp) retira el acceso. Cualquier otra respuesta se trata como temporal.
+    else if(d&&d.ok===false&&!d.temp){set(KEY,'');set(COPIA,'');set(VISTO,'');puerta('Tu llave ya no está activa. Tu progreso sigue guardado en este celular: entra con una llave activa y lo encuentras igual.')}
+    else{copia('No pudimos verificar tu acceso ahora. Toca Entrar en unos minutos; tu llave ya está puesta.')}
   }).catch(function(){copia('Conéctate a internet para abrir la receta. Tu progreso sigue guardado.')});
 })();
 </script>
