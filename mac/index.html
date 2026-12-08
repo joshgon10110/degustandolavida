@@ -34,14 +34,35 @@ input:focus,button:focus-visible,a:focus-visible{outline:3px solid #EFB322;outli
 .err{background:#FBE1DA;border-left:6px solid #C24F31;color:#7A2414;border-radius:14px;padding:12px 14px;margin-top:14px;font-weight:600;font-size:16px}
 .tip{background:#F7E7C4;border-left:6px solid #EFB322;border-radius:14px;padding:12px 14px;margin-top:18px;font-size:16px;color:#4A2116}
 .cargando{position:fixed;inset:0;display:grid;place-items:center;background:#F6EFE7;font:400 24px Anton,Impact,sans-serif;text-transform:uppercase;color:#8D4433}
+.fuera ol{margin:16px 0 0 22px}.fuera li{margin:8px 0}.enl{font-weight:700;word-break:break-all;-webkit-user-select:all;user-select:all}.sec{display:block;text-align:center;margin-top:20px;color:inherit;font-size:15px;opacity:.8}.ok{background:#DDEFD9;border-left:6px solid #4E8A3E;color:#24461C;border-radius:14px;padding:12px 14px;margin-top:14px;font-weight:600;font-size:16px}
 </style>
 </head>
 <body>
+<div id="fuera" class="fuera" hidden>
+  <header><img src="https://lh3.googleusercontent.com/d/1aoVVeaJ6M14Zs9zjcZ7FY8QM8Wt2-4Et" alt=""><div><p class="tt">El Mac de la Mesa</p><small>Que Pasa Joshua</small></div></header>
+  <main>
+    <h1>Guárdala en tu teléfono</h1>
+    <p>Aquí dentro tu llave no se queda guardada y te la va a pedir cada vez. Abre tu receta afuera una sola vez y queda como app en tu pantalla.</p>
+    <ol>
+      <li>Copia tu llave en Whop (botón <b>Copy</b>).</li>
+      <li>Toca <b id="paso2">Abrir en Safari</b>.</li>
+      <li id="paso3">En Safari: Compartir → <b>Add to Home Screen</b>.</li>
+      <li>Abre desde el ícono nuevo y pega tu llave. Solo esa vez.</li>
+    </ol>
+    <a class="b c" id="abrir" href="https://degustandolavida.netlify.app/mac/" target="_blank" rel="noopener">Abrir en Safari</a>
+    <button class="b l" id="copiar" type="button">Copiar el enlace</button>
+    <p class="ok" id="copiado" hidden>¡Copiado! Ábrelo en tu navegador y pégalo arriba, donde va la dirección.</p>
+    <p class="tip" id="noabrio" hidden><b>¿No se abrió?</b> Toca «Copiar el enlace» y pégalo en Safari.</p>
+    <p class="tip">También puedes escribir en Safari:<br><span class="enl">degustandolavida.netlify.app/mac/</span></p>
+    <a class="sec" href="#" id="seguir">Prefiero seguir aquí</a>
+  </main>
+</div>
 <div id="gate" hidden>
   <header><img src="https://lh3.googleusercontent.com/d/1aoVVeaJ6M14Zs9zjcZ7FY8QM8Wt2-4Et" alt=""><div><p class="tt">El Mac de la Mesa</p><small>Que Pasa Joshua</small></div></header>
   <main>
     <h1>Bienvenido a tu receta</h1>
     <p>Escribe la llave de tu compra <b>una sola vez</b>. Después abre sola.</p>
+    <div class="tip" id="tipIcono" hidden><b>Antes de pegar tu llave:</b> toca Compartir → <b>Add to Home Screen</b> y ábrela desde el ícono nuevo. Así queda como app y la llave se pone una sola vez.</div>
     <form id="f">
       <label for="k">Tu llave de compra</label>
       <input id="k" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pégala aquí">
@@ -82,6 +103,7 @@ input:focus,button:focus-visible,a:focus-visible{outline:3px solid #EFB322;outli
   // Si el servidor no manda esa fecha, no se dan ni se renuevan los 30 días: se conserva la anterior (o ninguna).
   function cuando(d){var t=+(d&&d.t);if(t>0&&t<=Date.now()+6e4)return t;return +get(VISTO)||0}
   function copia(msg){var c=get(COPIA),v=+get(VISTO)||0; if(c&&Date.now()-v<SIN_RED){pintar(c)}else{$('k').value=get(KEY);puerta(msg)}}
+  function iniciar(){
   var k=get(KEY);
   if(!k){puerta('');return}
   $('load').hidden=false;
@@ -91,6 +113,30 @@ input:focus,button:focus-visible,a:focus-visible{outline:3px solid #EFB322;outli
     else if(d&&d.ok===false&&!d.temp){set(KEY,'');set(COPIA,'');set(VISTO,'');puerta('Tu llave ya no está activa. Tu progreso sigue guardado en este celular: entra con una llave activa y lo encuentras igual.')}
     else{copia('No pudimos verificar tu acceso ahora. Toca Entrar en unos minutos; tu llave ya está puesta.')}
   }).catch(function(){copia('Conéctate a internet para abrir la receta. Tu progreso sigue guardado.')});
+  }
+  var URL_APP='https://degustandolavida.netlify.app/mac/';
+  var UA=navigator.userAgent||'';
+  var IOS=/iPad|iPhone|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var ANDROID=/Android/i.test(UA);
+  var ENC=true;try{ENC=window.self!==window.top}catch(e){}
+  var SOLO=navigator.standalone===true;try{SOLO=SOLO||matchMedia('(display-mode: standalone)').matches}catch(e){}
+  // Navegador dentro de otra app (Whop, Instagram, TikTok, Facebook): en iPhone no trae la palabra Safari.
+  var VISTA_APP=IOS&&!SOLO&&!/Safari\//.test(UA);
+  var EN_APP=VISTA_APP||/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview|Whop/i.test(UA);
+  if(IOS&&!SOLO&&!ENC&&!EN_APP){$('tipIcono').hidden=false}
+  if((IOS||ANDROID)&&!SOLO&&(ENC||EN_APP)){
+    var abrir=$('abrir');
+    if(ANDROID){abrir.textContent='Abrir en Chrome';$('paso2').textContent='Abrir en Chrome';$('paso3').innerHTML='En Chrome: menú ⋮ → <b>Add to Home screen</b>.'}
+    if(VISTA_APP){abrir.href='x-safari-'+URL_APP;abrir.removeAttribute('target')}
+    abrir.addEventListener('click',function(){setTimeout(function(){$('noabrio').hidden=false},1500)});
+    $('copiar').addEventListener('click',function(){
+      function listo(){$('copiado').hidden=false}
+      function aMano(){try{var r=document.createRange();r.selectNodeContents(document.querySelector('.enl'));var sel=getSelection();sel.removeAllRanges();sel.addRange(r);if(document.execCommand('copy'))listo()}catch(e){}}
+      try{navigator.clipboard.writeText(URL_APP).then(listo,aMano)}catch(e){aMano()}
+    });
+    $('seguir').addEventListener('click',function(ev){ev.preventDefault();$('fuera').hidden=true;iniciar()});
+    $('fuera').hidden=false;
+  }else{iniciar()}
 })();
 </script>
 </body>
