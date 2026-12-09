@@ -45,12 +45,12 @@ input:focus,button:focus-visible,a:focus-visible{outline:3px solid #F2B705;outli
     <p>Aquí dentro tu llave no se queda guardada y te la va a pedir cada vez. Abre tu calculadora afuera una sola vez y queda como app en tu pantalla.</p>
     <ol>
       <li>Toca <b>Abrir en mi navegador</b>.</li>
-      <li id="paso2">Ponla en tu pantalla de inicio: Compartir → <b>Add to Home Screen</b>.</li>
-      <li>Vuelve aquí a Whop y copia tu llave (botón <b>Copy</b>).</li>
-      <li>Abre desde el ícono nuevo y pega tu llave. Solo esa vez.</li>
+      <li id="paso2">Ponla en tu pantalla de inicio: toca Compartir y busca <b>Add to Home Screen</b> (en español, la opción que dice «pantalla de inicio»).</li>
+      <li>Vuelve a Whop, abre la Calculadora de salmuera y toca <b>Copy</b> junto a tu llave.</li>
+      <li>Regresa al ícono <b>«Salmuera»</b> y pega tu llave. Solo esa vez.</li>
     </ol>
     <a class="b c" id="abrir" href="https://degustandolavida.netlify.app/salmuera/" target="_blank" rel="noopener">Abrir en mi navegador</a>
-    <p class="tip" id="noabrio" hidden><b>¿No se abrió?</b> Toca «Copiar el enlace» y pégalo en tu navegador.</p>
+    <p class="tip" id="noabrio" hidden><b>¿Sigues viendo esta pantalla?</b> Si no se abrió fuera de esta app, toca «Copiar el enlace», abre Safari o Chrome por separado y pégalo en la barra de direcciones.</p>
     <button class="b l" id="copiar" type="button">Copiar el enlace</button>
     <p class="ok" id="copiado" hidden>¡Copiado! Abre tu navegador y pégalo arriba, donde va la dirección.</p>
     <p class="tip">También puedes escribirlo en tu navegador:<br><span class="enl">degustandolavida.netlify.app/salmuera/</span></p>
@@ -62,7 +62,7 @@ input:focus,button:focus-visible,a:focus-visible{outline:3px solid #F2B705;outli
   <main>
     <h1>Bienvenido a tu calculadora</h1>
     <p>Escribe la llave de tu compra <b>una sola vez</b>. Después abre sola.</p>
-    <div class="tip" id="tipIcono" hidden><b>Antes de pegar tu llave:</b> toca Compartir → <b>Add to Home Screen</b> y ábrela desde el ícono nuevo. Así queda como app y la llave se pone una sola vez.</div>
+    <div class="tip" id="tipIcono" hidden><b>Antes de pegar tu llave:</b> <span id="tipComo">toca Compartir y busca <b>Add to Home Screen</b> (en español, «pantalla de inicio»)</span>. Ábrela desde el ícono nuevo y pega la llave ahí. Así queda como app y la llave se pone una sola vez.</div>
     <form id="f">
       <label for="k">Tu llave de compra</label>
       <input id="k" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pégala aquí">
@@ -123,10 +123,10 @@ input:focus,button:focus-visible,a:focus-visible{outline:3px solid #F2B705;outli
   // Navegador dentro de otra app (Whop, Instagram, TikTok, Facebook): en iPhone no trae la palabra Safari.
   var VISTA_APP=IOS&&!SOLO&&!/Safari\//.test(UA);
   var EN_APP=VISTA_APP||/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview|Whop/i.test(UA);
-  if(IOS&&!SOLO&&!ENC&&!EN_APP){$('tipIcono').hidden=false}
+  if((IOS||ANDROID)&&!SOLO&&!ENC&&!EN_APP){if(ANDROID){$('tipComo').innerHTML='en Chrome toca ⋮ y busca <b>Add to Home screen</b>, <b>Install app</b> o «pantalla de inicio»'}$('tipIcono').hidden=false}
   if((IOS||ANDROID)&&!SOLO&&(ENC||EN_APP)){
     var abrir=$('abrir'),sinSalir=function(){setTimeout(function(){if(document.visibilityState==='visible'){$('noabrio').hidden=false}},1800)};
-    if(ANDROID){$('paso2').innerHTML='Ponla en tu pantalla de inicio: menú ⋮ → <b>Add to Home screen</b>.'}
+    if(ANDROID){$('paso2').innerHTML='Ponla en tu pantalla de inicio: en Chrome toca ⋮ y busca <b>Add to Home screen</b>, <b>Install app</b> o la opción que dice «pantalla de inicio».'}
     // Abre la dirección en una ventana nueva: dentro de la app de Whop eso la manda al navegador del teléfono (probado en iPhone el 8 dic).
     // Si no se puede abrir ventana, navega la página completa.
     abrir.addEventListener('click',function(ev){ev.preventDefault();var w=null;try{w=window.open(URL_APP,'_blank')}catch(e){}if(!w){try{window.top.location.href=URL_APP}catch(e){location.href=URL_APP}}sinSalir()});
