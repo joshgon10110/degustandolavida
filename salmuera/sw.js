@@ -3,8 +3,8 @@
 // No toca la receta (vive en el teléfono) ni la verificación de la llave (POST a Google, otro dominio).
 // Primero intenta la red; si no hay red o tarda más de 6 segundos, usa la copia guardada.
 var PREFIJO = 'qpj-puerta-salmuera-';
-var CACHE = PREFIJO + 'v2';
-var ARCHIVOS = ['./', './manifest.webmanifest'];
+var CACHE = PREFIJO + 'v3';
+var ARCHIVOS = ['./', './manifest.webmanifest', './media-luz-terracota-32.png', './media-luz-terracota-180.png', './media-luz-terracota-192.png', './media-luz-terracota-512.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
